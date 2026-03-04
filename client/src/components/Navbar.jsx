@@ -1,24 +1,36 @@
 import { useRef, useState, useEffect } from "react";
+import shehnai from "../assets/shehnai.mp3";
 
 export default function Navbar() {
     const audioRef = useRef(null);
     const [isPlaying, setIsPlaying] = useState(false);
 
     useEffect(() => {
-        // Create audio only once
-        audioRef.current = new Audio("/shehnai.mp3");
-        audioRef.current.loop = true; // Loop music
+        // Correct way (NO curly braces)
+        audioRef.current = new Audio(shehnai);
+        audioRef.current.loop = true;
+        audioRef.current.volume = 0.4; // soft background volume
+
+        return () => {
+            // Cleanup on unmount
+            audioRef.current.pause();
+            audioRef.current = null;
+        };
     }, []);
 
-    const toggleMusic = () => {
+    const toggleMusic = async () => {
         if (!audioRef.current) return;
 
-        if (isPlaying) {
-            audioRef.current.pause();
-            setIsPlaying(false);
-        } else {
-            audioRef.current.play();
-            setIsPlaying(true);
+        try {
+            if (isPlaying) {
+                audioRef.current.pause();
+                setIsPlaying(false);
+            } else {
+                await audioRef.current.play(); // await fixes browser promise issue
+                setIsPlaying(true);
+            }
+        } catch (err) {
+            console.log("Playback failed:", err);
         }
     };
 
